@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Quizpocalypse 😎</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap');
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Quicksand', sans-serif;
+    background: radial-gradient(circle at center, #ff0000 0%, #000000 70%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 20px;
+    background: rgba(255, 0, 0, 0.15);
+    backdrop-filter: blur(8px);
+    border-bottom: 4px solid #ff0000;
+    width: 100%;
+    animation: popIn 1s ease-in-out;
+  }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3em;
+    color: #ff0000;
+    text-shadow: 3px 3px #000, 0 0 20px #ff0000;
+    animation: glow 2s infinite;
+  }
+
+  header p {
+    font-size: 1.2em;
+    color: #f5f5f5;
+  }
+
+  .quiz-container {
+    background: rgba(0, 0, 0, 0.8);
+    border: 2px solid #ff0000;
+    border-radius: 25px;
+    box-shadow: 0 0 25px rgba(255, 0, 0, 0.7);
+    max-width: 600px;
+    width: 90%;
+    margin: 40px auto;
+    padding: 30px;
+    text-align: center;
+    animation: floatUp 1s ease;
+  }
+
+  h2, .question {
+    font-family: 'Fredoka One', cursive;
+    color: #ff3333;
+    text-shadow: 0 0 10px #ff0000;
+    font-size: 1.8em;
+    margin-bottom: 15px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  button.option {
+    background: rgba(255, 0, 0, 0.2);
+    border: 2px solid #ff0000;
+    border-radius: 15px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.1em;
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #ff0000;
+  }
+
+  button.option:hover {
+    background: rgba(255, 0, 0, 0.4);
+    transform: scale(1.05) rotate(-2deg);
+    box-shadow: 0 0 20px #ff0000;
+  }
+
+  .btn {
+    background: #ff0000;
+    border: none;
+    border-radius: 15px;
+    color: #fff;
+    font-weight: bold;
+    padding: 12px 25px;
+    font-size: 1.1em;
+    margin-top: 15px;
+    cursor: pointer;
+    box-shadow: 0 0 15px #ff0000;
+    transition: transform 0.3s, background 0.3s;
+  }
+
+  .btn:hover {
+    background: #ff3333;
+    transform: scale(1.1) rotate(-3deg);
+    box-shadow: 0 0 25px #ff0000;
+  }
+
+  .score {
+    font-size: 1.2em;
+    color: #ff8080;
+    font-weight: 600;
+    margin-top: 15px;
+  }
+
+  .progress-bar {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    height: 12px;
+    margin-top: 25px;
+  }
+
+  .progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff0000, #ff3333);
+    transition: width 0.3s ease;
+  }
+
+  footer {
+    text-align: center;
+    padding: 25px;
+    color: #fff;
+    font-weight: 600;
+    background: linear-gradient(90deg, #000, #400000, #000);
+    border-top: 3px solid #ff0000;
+    text-shadow: 0 0 10px #ff0000;
+  }
+   
+   @keyframes fall {
+  0% { transform: translateY(-100px); opacity: 1; }
+  100% { transform: translateY(110vh); opacity: 0; }
+}
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 10px #ff0000; }
+    50% { text-shadow: 0 0 30px #ff3333; }
+    100% { text-shadow: 0 0 10px #ff0000; }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes floatUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .emoji {
+    position: absolute;
+    bottom: -100px;
+    font-size: 2.5em;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔥 Quizpocalypse 😎</h1>
+  <p>💥Test your brain in style💥(WARNING! THIS QUIZ WILL PERPLEX EVN THE SMARTEST PERSON!)</p>
+</header>
+
+<div class="quiz-container">
+  <div class="question" id="question">Loading...</div>
+  <div class="options" id="options"></div>
+  <button class="btn" id="nextBtn" style="display:none;">Next</button>
+  <div class="progress-bar"><div class="progress" id="progress"></div></div>
+  <div class="score" id="score"></div>
+</div>
+
+<footer>
+  © 2025 Dalfon Vinoj | Powered by 🔥 Curiosity & Coolness 😎
+</footer>
+
+<script>
+const quizSets = [
+  // --- Set 1(simple) ---
+  [
+    {q:"Capital of France?", o:["Rome","Paris","Berlin","London"], a:"Paris"},
+    {q:"Who painted the Mona Lisa?", o:["Da Vinci","Picasso","Van Gogh","Michelangelo"], a:"Da Vinci"},
+    {q:"Red Planet?", o:["Mars","Jupiter","Venus","Saturn"], a:"Mars"},
+    {q:"Largest ocean?", o:["Pacific","Atlantic","Indian","Arctic"], a:"Pacific"},
+    {q:"Hardest natural substance?", o:["Iron","Diamond","Gold","Silver"], a:"Diamond"},
+    {q:"Inventor of telephone?", o:["Edison","Bell","Newton","Tesla"], a:"Bell"},
+    {q:"Fastest land animal?", o:["Cheetah","Tiger","Horse","Leopard"], a:"Cheetah"},
+    {q:"Largest mammal?", o:["Elephant","Blue Whale","Shark","Giraffe"], a:"Blue Whale"},
+    {q:"Author of Harry Potter?", o:["J.K. Rowling","Rick Riordan","Shakespeare","Tolkien"], a:"J.K. Rowling"},
+    {q:"First man on moon?", o:["Armstrong","Aldrin","Collins","Gagarin"], a:"Armstrong"},
+  ],
+  // --- Set 2(simple) ---
+  [
+    {q:"National flower of India?", o:["Rose","Lotus","Jasmine","Lily"], a:"Lotus"},
+    {q:"Taj Mahal built by?", o:["Akbar","Shah Jahan","Aurangzeb","Babur"], a:"Shah Jahan"},
+    {q:"Currency of Japan?", o:["Yuan","Won","Yen","Baht"], a:"Yen"},
+    {q:"Largest desert?", o:["Sahara","Arabian","Gobi","Kalahari"], a:"Sahara"},
+    {q:"Who discovered gravity?", o:["Einstein","Newton","Galileo","Faraday"], a:"Newton"},
+    {q:"Which gas do plants absorb?", o:["Oxygen","CO2","Nitrogen","Hydrogen"], a:"CO2"},
+    {q:"World’s longest river?", o:["Amazon","Nile","Yangtze","Mississippi"], a:"Nile"},
+    {q:"Instrument with 88 keys?", o:["Guitar","Piano","Violin","Flute"], a:"Piano"},
+    {q:"National animal of Australia?", o:["Kangaroo","Emu","Koala","Platypus"], a:"Kangaroo"},
+    {q:"Fastest bird?", o:["Falcon","Eagle","Owl","Crow"], a:"Falcon"},
+  ],
+  // --- Set 3(simple) ---
+  [
+    {q:"Who discovered penicillin?", o:["Newton","Fleming","Darwin","Curie"], a:"Fleming"},
+    {q:"Planet with rings?", o:["Earth","Jupiter","Saturn","Neptune"], a:"Saturn"},
+    {q:"Largest continent?", o:["Asia","Africa","Europe","Antarctica"], a:"Asia"},
+    {q:"Human skeleton bones?", o:["206","208","200","210"], a:"206"},
+    {q:"Olympics held every?", o:["2 years","4 years","5 years","10 years"], a:"4 years"},
+    {q:"Who wrote 'Romeo and Juliet'?", o:["Shakespeare","Milton","Hemingway","Poe"], a:"Shakespeare"},
+    {q:"Smallest prime number?", o:["1","2","3","5"], a:"2"},
+    {q:"Which metal is liquid at room temp?", o:["Mercury","Iron","Copper","Zinc"], a:"Mercury"},
+    {q:"Largest island?", o:["Greenland","Madagascar","Borneo","Australia"], a:"Greenland"},
+    {q:"First element in periodic table?", o:["Helium","Hydrogen","Oxygen","Carbon"], a:"Hydrogen"},
+  ],
+  // --- Set 4 (harder) ---
+  [
+    {q:"What is the chemical symbol of gold?", o:["Au","Ag","Gd","Go"], a:"Au"},
+    {q:"Who developed the theory of relativity?", o:["Newton","Einstein","Tesla","Bohr"], a:"Einstein"},
+    {q:"Which planet is closest to the sun?", o:["Mercury","Venus","Earth","Mars"], a:"Mercury"},
+    {q:"Which country has the most pyramids?", o:["Egypt","Sudan","Mexico","Peru"], a:"Sudan"},
+    {q:"Speed of light in vacuum (km/s)?", o:["300,000","150,000","1,000,000","299,792"], a:"299,792"},
+    {q:"Who invented the World Wide Web?", o:["Tim Berners-Lee","Gutenberg","Tesla","Edison"], a:"Tim Berners-Lee"},
+    {q:"Which gas is most abundant in Earth's atmosphere?", o:["Oxygen","Nitrogen","Carbon Dioxide","Hydrogen"], a:"Nitrogen"},
+    {q:"Smallest unit of life?", o:["Atom","Cell","Molecule","Organ"], a:"Cell"},
+    {q:"Which ocean is the Mariana Trench in?", o:["Atlantic","Pacific","Indian","Arctic"], a:"Pacific"},
+    {q:"Who painted Starry Night?", o:["Van Gogh","Picasso","Da Vinci","Rembrandt"], a:"Van Gogh"},
+  ],
+  // --- Set 5 (harder) ---
+  [
+    {q:"Which vitamin is synthesized by sunlight?", o:["A","B12","C","D"], a:"D"},
+    {q:"The Great Fire of London occurred in?", o:["1666","1766","1866","1966"], a:"1666"},
+    {q:"The longest river in Asia?", o:["Yangtze","Ganges","Mekong","Indus"], a:"Yangtze"},
+    {q:"Atomic number of oxygen?", o:["6","7","8","9"], a:"8"},
+    {q:"Who is known as the father of modern physics?", o:["Einstein","Newton","Galileo","Bohr"], a:"Newton"},
+    {q:"First country to use paper money?", o:["China","Italy","France","USA"], a:"China"},
+    {q:"What is the hardest rock?", o:["Granite","Diamond","Marble","Obsidian"], a:"Diamond"},
+    {q:"Which planet is known as the Morning Star?", o:["Venus","Mars","Mercury","Jupiter"], a:"Venus"},
+    {q:"Which gas do humans exhale?", o:["Oxygen","CO2","Nitrogen","Hydrogen"], a:"CO2"},
+    {q:"Which language has the most native speakers?", o:["English","Mandarin","Hindi","Spanish"], a:"Mandarin"},
+  ],
+  // --- Set 6 (harder) ---
+  [
+    {q:"Which country hosted the first modern Olympics?", o:["Greece","France","UK","USA"], a:"Greece"},
+    {q:"Which scientist coined the term 'cell'?", o:["Hooke","Leeuwenhoek","Pasteur","Newton"], a:"Hooke"},
+    {q:"The Taj Mahal is located in which city?", o:["Agra","Delhi","Mumbai","Jaipur"], a:"Agra"},
+    {q:"What is the powerhouse of the cell?", o:["Nucleus","Mitochondria","Ribosome","Chloroplast"], a:"Mitochondria"},
+    {q:"Light year measures?", o:["Distance","Time","Speed","Mass"], a:"Distance"},
+    {q:"Who painted The Last Supper?", o:["Da Vinci","Michelangelo","Raphael","Rembrandt"], a:"Da Vinci"},
+    {q:"Which element has symbol Na?", o:["Sodium","Nitrogen","Neon","Nickel"], a:"Sodium"},
+    {q:"Largest desert in the world?", o:["Sahara","Gobi","Antarctica","Arabian"], a:"Antarctica"},
+    {q:"Which Italian city is famous for canals?", o:["Rome","Venice","Florence","Milan"], a:"Venice"},
+    {q:"Which country invented ice cream?", o:["China","Italy","France","USA"], a:"China"},
+  ],
+  // --- Set 7 (harder) ---
+  [
+    {q:"First human in space?", o:["Gagarin","Armstrong","Aldrin","Collins"], a:"Gagarin"},
+    {q:"Who formulated the laws of motion?", o:["Newton","Einstein","Galileo","Kepler"], a:"Newton"},
+    {q:"What is the capital of Australia?", o:["Sydney","Melbourne","Canberra","Perth"], a:"Canberra"},
+    {q:"Which metal has the highest electrical conductivity?", o:["Copper","Silver","Gold","Aluminum"], a:"Silver"},
+    {q:"Which gas is used in balloons?", o:["Helium","Hydrogen","Nitrogen","Oxygen"], a:"Helium"},
+    {q:"Smallest planet in the solar system?", o:["Mercury","Mars","Venus","Pluto"], a:"Mercury"},
+    {q:"Largest internal organ in the human body?", o:["Liver","Heart","Lungs","Kidney"], a:"Liver"},
+    {q:"Which scientist discovered radioactivity?", o:["Curie","Einstein","Bohr","Rutherford"], a:"Rutherford"},
+    {q:"Longest reigning British monarch?", o:["Victoria","Elizabeth II","Elizabeth I","Henry VIII"], a:"Elizabeth II"},
+    {q:"Which is the largest planet?", o:["Jupiter","Saturn","Earth","Neptune"], a:"Jupiter"},
+  ],
+  // --- Set 8 (harder) ---
+  [
+    {q:"Which is the most abundant element in the universe?", o:["Oxygen","Hydrogen","Helium","Carbon"], a:"Hydrogen"},
+    {q:"Who wrote 'The Odyssey'?", o:["Homer","Virgil","Shakespeare","Plato"], a:"Homer"},
+    {q:"Which city hosted the 2016 Summer Olympics?", o:["London","Rio","Tokyo","Beijing"], a:"Rio"},
+    {q:"Which part of the cell contains DNA?", o:["Nucleus","Mitochondria","Ribosome","Cytoplasm"], a:"Nucleus"},
+    {q:"Which country is called the Land of Rising Sun?", o:["China","Japan","Korea","Thailand"], a:"Japan"},
+    {q:"Which scientist discovered penicillin?", o:["Fleming","Newton","Einstein","Bohr"], a:"Fleming"},
+    {q:"Who was the first woman to win a Nobel Prize?", o:["Marie Curie","Rosalind Franklin","Dorothy Hodgkin","Ada Lovelace"], a:"Marie Curie"},
+    {q:"Which is the largest volcano on Earth?", o:["Mauna Loa","Mount Fuji","Mount Etna","Mount Kilimanjaro"], a:"Mauna Loa"},
+    {q:"Which language is official in Brazil?", o:["Portuguese","Spanish","French","English"], a:"Portuguese"},
+    {q:"Which blood type is universal donor?", o:["O+","O-","A+","B+"], a:"O-"},
+  ],
+  // --- Set 9 (harder) ---
+  [
+    {q:"Which is the largest organ in the human body?", o:["Skin","Liver","Heart","Lungs"], a:"Skin"},
+    {q:"Who invented the telephone?", o:["Bell","Edison","Tesla","Marconi"], a:"Bell"},
+    {q:"Which planet has the most moons?", o:["Saturn","Jupiter","Mars","Uranus"], a:"Jupiter"},
+    {q:"Which gas is used in photosynthesis?", o:["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"], a:"Carbon Dioxide"},
+    {q:"Who painted the Sistine Chapel ceiling?", o:["Michelangelo","Da Vinci","Raphael","Rembrandt"], a:"Michelangelo"},
+    {q:"What is the boiling point of water?", o:["100°C","90°C","110°C","120°C"], a:"100°C"},
+    {q:"Which country has the largest population?", o:["China","India","USA","Indonesia"], a:"China"},
+    {q:"Which Nobel Prize did Gandhi refuse?", o:["Peace","Literature","Physics","Chemistry"], a:"Peace"},
+    {q:"Which is the smallest bone in human body?", o:["Stapes","Femur","Tibia","Ulna"], a:"Stapes"},
+    {q:"Who is known as the father of computers?", o:["Charles Babbage","Alan Turing","Einstein","Tesla"], a:"Charles Babbage"},
+  ],
+  // --- Set 10 (harder) ---
+  [
+    {q:"Which metal is liquid at room temperature?", o:["Mercury","Gallium","Lead","Tin"], a:"Mercury"},
+    {q:"Which desert is the largest hot desert?", o:["Sahara","Gobi","Kalahari","Arabian"], a:"Sahara"},
+    {q:"Which city is the capital of Canada?", o:["Toronto","Vancouver","Ottawa","Montreal"], a:"Ottawa"},
+    {q:"Which country hosted the 2008 Summer Olympics?", o:["China","UK","Greece","Brazil"], a:"China"},
+    {q:"Who discovered America?", o:["Columbus","Vespucci","Magellan","Cabot"], a:"Columbus"},
+    {q:"Which is the smallest planet?", o:["Mercury","Mars","Venus","Pluto"], a:"Mercury"},
+    {q:"Which organ purifies blood?", o:["Kidney","Liver","Heart","Lungs"], a:"Kidney"},
+    {q:"Which is the largest reef system?", o:["Great Barrier Reef","Red Sea Reef","Belize Reef","Andros Reef"], a:"Great Barrier Reef"},
+    {q:"What is the SI unit of force?", o:["Newton","Pascal","Joule","Watt"], a:"Newton"},
+    {q:"Which element has atomic number 1?", o:["Helium","Hydrogen","Oxygen","Lithium"], a:"Hydrogen"},
+  ],
+  // --- Set 11 (harder) ---
+  [
+    {q:"Who is the author of '1984'?", o:["George Orwell","Aldous Huxley","Ray Bradbury","H.G. Wells"], a:"George Orwell"},
+    {q:"Which planet is known as the Red Planet?", o:["Mars","Venus","Jupiter","Mercury"], a:"Mars"},
+    {q:"Which ocean is the largest?", o:["Pacific","Atlantic","Indian","Arctic"], a:"Pacific"},
+    {q:"Which country won FIFA World Cup 2018?", o:["Germany","France","Brazil","Argentina"], a:"France"},
+    {q:"Who formulated the theory of evolution?", o:["Darwin","Newton","Einstein","Mendel"], a:"Darwin"},
+    {q:"Which city is called the Big Apple?", o:["Los Angeles","New York","Chicago","Boston"], a:"New York"},
+    {q:"Which element has symbol K?", o:["Potassium","Sodium","Calcium","Magnesium"], a:"Potassium"},
+    {q:"Which is the tallest mountain?", o:["Everest","K2","Kilimanjaro","Denali"], a:"Everest"},
+    {q:"Which country is known as the Land of Maple Leaf?", o:["USA","Canada","UK","Australia"], a:"Canada"},
+    {q:"Which gas do plants release?", o:["Oxygen","CO2","Nitrogen","Hydrogen"], a:"Oxygen"},
+  ],
+  // --- Set 12 (harder) ---
+  [
+    {q:"Which planet has a day longer than a year?", o:["Venus","Earth","Mercury","Mars"], a:"Venus"},
+    {q:"Which organ produces insulin?", o:["Pancreas","Liver","Kidney","Heart"], a:"Pancreas"},
+    {q:"Who invented the light bulb?", o:["Edison","Tesla","Faraday","Volta"], a:"Edison"},
+    {q:"Which metal is used in aircraft bodies?", o:["Aluminum","Iron","Titanium","Copper"], a:"Aluminum"},
+    {q:"Which country gifted the Statue of Liberty to USA?", o:["France","UK","Italy","Spain"], a:"France"},
+    {q:"Which is the largest desert in the world?", o:["Sahara","Antarctica","Gobi","Arabian"], a:"Antarctica"},
+    {q:"Which is the most spoken language in the world?", o:["Mandarin","English","Hindi","Spanish"], a:"Mandarin"},
+    {q:"Which is the smallest continent?", o:["Australia","Europe","Antarctica","South America"], a:"Australia"},
+    {q:"Which chemical element has symbol Fe?", o:["Iron","Fluorine","Francium","Fermium"], a:"Iron"},
+    {q:"Which river is the longest in the world?", o:["Nile","Amazon","Yangtze","Mississippi"], a:"Nile"},
+  ],
+  // --- Set 13 (harder) ---
+  [
+    {q:"Which gas is essential for respiration?", o:["Oxygen","Nitrogen","CO2","Hydrogen"], a:"Oxygen"},
+    {q:"Who wrote 'Hamlet'?", o:["Shakespeare","Dickens","Austen","Tolkien"], a:"Shakespeare"},
+    {q:"Which country has the most volcanoes?", o:["Indonesia","Japan","Italy","USA"], a:"Indonesia"},
+    {q:"What is the SI unit of energy?", o:["Joule","Watt","Newton","Pascal"], a:"Joule"},
+    {q:"Which is the fastest animal on earth?", o:["Cheetah","Lion","Tiger","Leopard"], a:"Cheetah"},
+    {q:"Which vitamin is water soluble?", o:["Vitamin C","Vitamin D","Vitamin A","Vitamin E"], a:"Vitamin C"},
+    {q:"Which is the deepest ocean trench?", o:["Mariana Trench","Tonga Trench","Java Trench","Puerto Rico Trench"], a:"Mariana Trench"},
+    {q:"Which planet is known for its Great Red Spot?", o:["Jupiter","Saturn","Mars","Neptune"], a:"Jupiter"},
+    {q:"Who invented the printing press?", o:["Gutenberg","Edison","Tesla","Da Vinci"], a:"Gutenberg"},
+    {q:"Which country has the largest coastline?", o:["Canada","Russia","Australia","USA"], a:"Canada"},
+  ],
+  // --- Set 14 (harder) ---
+  [
+    {q:"Which metal is used in coins?", o:["Copper","Gold","Silver","Aluminum"], a:"Copper"},
+    {q:"Which gas is heavier than air?", o:["Carbon Dioxide","Oxygen","Nitrogen","Hydrogen"], a:"Carbon Dioxide"},
+    {q:"Which planet rotates on its side?", o:["Uranus","Venus","Mars","Earth"], a:"Uranus"},
+    {q:"Which is the longest river in Europe?", o:["Volga","Danube","Rhine","Seine"], a:"Volga"},
+    {q:"Which is the largest bay in the world?", o:["Bay of Bengal","Hudson Bay","San Francisco Bay","Gulf of Mexico"], a:"Bay of Bengal"},
+    {q:"Which scientist proposed the three laws of motion?", o:["Newton","Einstein","Galileo","Bohr"], a:"Newton"},
+    {q:"Which is the hottest planet?", o:["Venus","Mercury","Mars","Jupiter"], a:"Venus"},
+    {q:"Which organ stores bile?", o:["Gallbladder","Liver","Pancreas","Stomach"], a:"Gallbladder"},
+    {q:"Which city is nicknamed The Eternal City?", o:["Rome","Athens","Paris","London"], a:"Rome"},
+    {q:"Which sea creature has three hearts?", o:["Octopus","Shark","Dolphin","Whale"], a:"Octopus"},
+  ],
+  // --- Set 15 (hardest) ---
+  [
+    {q:"Which particle has negative charge?", o:["Electron","Proton","Neutron","Photon"], a:"Electron"},
+    {q:"Who discovered the law of gravity?", o:["Newton","Einstein","Galileo","Kepler"], a:"Newton"},
+    {q:"Which is the most abundant metal in Earth’s crust?", o:["Aluminum","Iron","Copper","Magnesium"], a:"Aluminum"},
+    {q:"Which element is a noble gas?", o:["Neon","Nitrogen","Oxygen","Carbon"], a:"Neon"},
+    {q:"Which country is called the Pearl of Africa?", o:["Uganda","Kenya","Tanzania","Rwanda"], a:"Uganda"},
+    {q:"Which is the longest bone in human body?", o:["Femur","Tibia","Fibula","Humerus"], a:"Femur"},
+    {q:"Which scientist discovered electrons?", o:["Thomson","Rutherford","Bohr","Einstein"], a:"Thomson"},
+    {q:"Which is the fastest chemical reaction?", o:["Combustion","Photosynthesis","Rusting","Respiration"], a:"Combustion"},
+    {q:"Which planet has the shortest day?", o:["Jupiter","Mars","Venus","Mercury"], a:"Jupiter"},
+    {q:"Who wrote 'Principia Mathematica'?", o:["Newton","Euclid","Archimedes","Galileo"], a:"Newton"},
+  ]
+];
+
+let currentSet = Math.floor(Math.random() * 15);
+let currentQ = 0, score = 0;
+
+const qEl = document.getElementById('question');
+const optsEl = document.getElementById('options');
+const nextBtn = document.getElementById('nextBtn');
+const scoreEl = document.getElementById('score');
+const progEl = document.getElementById('progress');
+
+function loadQuestion(){
+  const q = quizSets[currentSet][currentQ];
+  qEl.textContent = q.q;
+  optsEl.innerHTML="";
+  q.o.forEach(opt=>{
+    const b=document.createElement("button");
+    b.textContent=opt;b.className="option";
+    b.onclick=()=>selectAnswer(b,q.a);
+    optsEl.appendChild(b);
+  });
+  progEl.style.width=(currentQ/quizSets[currentSet].length)*100+"%";
+  nextBtn.style.display="none";
+}
+function selectAnswer(btn,ans){
+  document.querySelectorAll('.option').forEach(b=>b.disabled=true);
+  if(btn.textContent===ans){btn.style.background="rgba(0,255,100,0.4)";score++;}
+  else btn.style.background="rgba(255,0,0,0.4)";
+  nextBtn.style.display="inline-block";
+}
+nextBtn.onclick=()=>{currentQ++;if(currentQ<quizSets[currentSet].length)loadQuestion();else endGame();};
+function endGame(){
+  qEl.textContent=`You finished this one, but the next one's going to be harder... Prepare! Your current score: ${score}/${quizSets[currentSet].length}`;
+  optsEl.innerHTML="";
+  nextBtn.textContent="Next Set";
+  nextBtn.onclick=resetGame;
+  progEl.style.width="100%";
+}
+function resetGame(){
+  currentSet=(currentSet+1)%15;
+  currentQ=0;score=0;
+  nextBtn.textContent="Next";
+  nextBtn.onclick=()=>{currentQ++;if(currentQ<quizSets[currentSet].length)loadQuestion();else endGame();};
+  loadQuestion();
+}
+loadQuestion();
+</script>
+</body>
+</html>

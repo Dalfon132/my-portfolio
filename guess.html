@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Guess — Elevate 2.0</title>
+<style>
+body {
+  background: linear-gradient(135deg,#0a0a0a,#1a0a0a);
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100vh;opacity:0;transition:opacity .6s ease;
+}
+body.fade-in{opacity:1;}
+h1{color:#ff1a1a;margin-bottom:10px;text-shadow:0 0 10px rgba(255,26,26,0.7);}
+#status{margin-bottom:10px;font-size:1.2rem;color:#ff8080;}
+button,select,input{
+  margin-top:10px;padding:10px 18px;border:1px solid #ff1a1a;border-radius:10px;
+  background:#1a1a1a;color:#ff1a1a;font-size:16px;cursor:pointer;transition:.3s;
+}
+button:hover,select:hover{background:#ff1a1a;color:#000;}
+input{width:100px;text-align:center;}
+
+/* 🟢 Added custom popup alert styles */
+#customAlert {
+  display: none;
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: #1a1a1a;
+  border: 2px solid #ff1a1a;
+  border-radius: 15px;
+  padding: 20px 30px;
+  color: #ff1a1a;
+  font-size: 18px;
+  box-shadow: 0 0 20px rgba(255,26,26,0.5);
+  text-align: center;
+  z-index: 999;
+}
+#customAlert button {
+  margin-top: 15px;
+  background: #ff1a1a;
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+#customAlert button:hover {
+  background: #ff5050;
+}
+</style>
+</head>
+<body>
+<h1>🔢 Number Guess</h1>
+<div id="status">Choose a mode to start</div>
+
+<select id="mode">
+  <option disabled selected>🎮 Select Mode</option>
+  <option value="50">Easy (1–50)</option>
+  <option value="100">Smart (1–100)</option>
+  <option value="200">Very Smart (1–200)</option>
+  <option value="500">Topper (1–500)</option>
+  <option value="1000">Albert Einstein (1–1000)</option>
+  <option value="10000">You Can't Win... (1–10000)</option>
+</select>
+<br>
+<input type="number" id="guess" placeholder="Your guess" disabled>
+<button id="submitBtn" disabled>Submit</button>
+<br>
+<button onclick="startNew()">🎮 New Game</button>
+<button onclick="resetGame()">🔄 Reset In-Game Score</button>
+<button onclick="navigate('elevate.html')">⬅ Back to Hub</button>
+
+<!-- 🟢 Added custom alert box -->
+<div id="customAlert">
+  <div id="alertMsg"></div>
+  <button onclick="closeAlert()">OK</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("fade-in"));
+function navigate(target){document.body.style.opacity=0;setTimeout(()=>location.href=target,400);}
+// 🎵 Added sound effects
+const wrongGuessSound = new Audio("losee.mp3"); // plays on wrong guess
+const correctGuessSound = new Audio("win.mp3");  // plays on correct guess
+const alertSound = new Audio("alert.mp3"); // 🔊 added for the error alert
+
+let secret=0, range=0, score=parseInt(localStorage.getItem("guessScore"))||0;
+
+const statusEl=document.getElementById("status");
+const guessEl=document.getElementById("guess");
+const submitBtn=document.getElementById("submitBtn");
+
+// 🟢 Custom alert functions (ADDED)
+function showAlert(msg) {
+  document.getElementById("alertMsg").textContent = msg;
+  document.getElementById("customAlert").style.display = "block";
+}
+function closeAlert() {
+  document.getElementById("customAlert").style.display = "none";
+}
+
+document.getElementById("mode").onchange=(e)=>{
+  range=parseInt(e.target.value);
+  secret=Math.floor(Math.random()*range)+1;
+  statusEl.textContent=`Guess a number between 1 and ${range}`;
+  guessEl.disabled=false;
+  submitBtn.disabled=false;
+};
+
+submitBtn.onclick=()=>{
+  const val=parseInt(guessEl.value);
+  if(!val)return;
+
+  // 🟢 ADDED RANGE CHECK
+  if (val < 1 || val > range) {
+    showAlert(`🚫ERROR🚫 Type only between 1–${range} or else...`);
+    alertSound.currentTime = 0; // 🔊 plays alert sound
+    alertSound.play();
+    return;
+  }
+
+  if(val===secret){
+    // 🔊 Play correct sound
+    correctGuessSound.currentTime = 0;
+    correctGuessSound.play();
+
+    alert(`🎉 Correct! The number was ${secret}`);
+    score++;
+    localStorage.setItem("guessScore",score);
+    statusEl.textContent=`🏆 You guessed it! Score: ${score}`;
+    guessEl.disabled=true;
+    submitBtn.disabled=true;
+  } else {
+    // 🔊 Play wrong guess sound
+    wrongGuessSound.currentTime = 0;
+    wrongGuessSound.play();
+
+    if(val<secret){
+      statusEl.textContent="📉 Too low!";
+    } else {
+      statusEl.textContent="📈 Too high!";
+    }
+  }
+};
+
+function startNew(){
+  secret=0;range=0;
+  document.getElementById("mode").selectedIndex=0;
+  guessEl.value="";
+  guessEl.disabled=true;
+  submitBtn.disabled=true;
+  statusEl.textContent="Choose a mode to start";
+}
+
+function resetGame(){
+  score=0;
+  localStorage.setItem("guessScore",0);
+  alert("🔄 Number Guess score reset!");
+  startNew();
+}
+</script>
+</body>
+</html>

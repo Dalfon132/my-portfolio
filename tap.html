@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tap Challenge — Elevate 2.0</title>
+<style>
+body {
+  background:linear-gradient(135deg,#0a0a0a,#1a0a0a);
+  color:#fff;
+  font-family:'Segoe UI',sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100vh;opacity:0;transition:opacity .6s ease;
+}
+body.fade-in{opacity:1;}
+h1{color:#ff1a1a;margin-bottom:10px;text-shadow:0 0 10px rgba(255,26,26,0.7);}
+#status{margin-bottom:10px;font-size:1.2rem;color:#ff8080;}
+button{
+  margin-top:10px;padding:14px 22px;border:1px solid #ff1a1a;border-radius:10px;
+  background:#1a1a1a;color:#ff1a1a;font-size:18px;cursor:pointer;transition:.3s;
+}
+button:hover{background:#ff1a1a;color:#000;}
+#tapBtn{
+  font-size:22px;
+  margin-top:20px;
+  width:150px;
+  height:70px;
+  border-radius:12px;
+}
+</style>
+</head>
+<body>
+<h1>👆 Tap Challenge</h1>
+<div id="status">Press “New Game” to begin!</div>
+<button id="tapBtn" disabled>Tap!</button>
+<button onclick="startGame()">🎮 New Game</button>
+<button onclick="resetGame()">🔄 Reset In-Game Score</button>
+<button onclick="navigate('elevate.html')">⬅ Back to Hub</button>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("fade-in"));
+function navigate(target){document.body.style.opacity=0;setTimeout(()=>location.href=target,400);}
+
+let taps=0,timeLeft=10,timer;
+let best=parseInt(localStorage.getItem("tapScore"))||0;
+const tapBtn=document.getElementById("tapBtn");
+const statusEl=document.getElementById("status");
+
+// 🎵 Added success sound
+const successSound = new Audio("success.mp3");
+
+function startGame(){
+  taps=0;timeLeft=10;
+  tapBtn.disabled=false;
+  statusEl.textContent="⏳ Time left: 10s";
+  timer=setInterval(()=>{
+    timeLeft--;
+    statusEl.textContent=`⏳ Time left: ${timeLeft}s | Taps: ${taps}`;
+    if(timeLeft<=0)endGame();
+  },1000);
+}
+
+tapBtn.onclick=()=>{taps++;};
+
+function endGame(){
+  clearInterval(timer);
+  tapBtn.disabled=true;
+  statusEl.textContent=`🏁 Finished! Total Taps: ${taps}`;
+
+  // 🔊 Play success sound when time runs out
+  successSound.currentTime = 0;
+  successSound.play();
+
+  if(taps>best){
+    best=taps;
+    localStorage.setItem("tapScore",best);
+    alert(`🏆 New Record: ${taps} taps!`);
+  } else {
+    alert(`You tapped ${taps} times!`);
+  }
+}
+
+function resetGame(){
+  localStorage.setItem("tapScore",0);
+  best=0;
+  alert("🔄 Tap Challenge score reset!");
+}
+</script>
+</body>
+</html>

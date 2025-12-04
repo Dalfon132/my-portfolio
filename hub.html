@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>😎 Pixel & Paws 🔥</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #ff0000 0%, #000000 70%);
+      font-family: 'Quicksand', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px;
+      background: rgba(255, 0, 0, 0.15);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid #ff0000;
+      animation: popIn 1s ease-in-out;
+    }
+
+    header h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3.5em;
+      color: #ff0000;
+      text-shadow: 3px 3px #000, 0 0 20px #ff0000;
+    }
+
+    header p {
+      font-size: 1.2em;
+      color: #f5f5f5;
+    }
+
+    section {
+      max-width: 900px;
+      margin: 60px auto;
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #ff0000;
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 0 25px rgba(255, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+      animation: floatUp 1s ease;
+    }
+
+    section h2 {
+      font-family: 'Fredoka One';
+      color: #ff3333;
+      margin-top: 0;
+      text-shadow: 0 0 10px #ff0000;
+    }
+
+    .about p {
+      font-size: 1.1em;
+      line-height: 1.6;
+      color: #fff;
+    }
+
+    .projects a {
+      display: inline-block;
+      background: #ff0000;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 15px;
+      margin: 10px;
+      font-weight: bold;
+      transition: transform 0.2s, background 0.3s;
+      box-shadow: 0 0 10px #ff0000;
+    }
+
+    .projects a:hover {
+      background: #ff3333;
+      transform: scale(1.1) rotate(-3deg);
+      box-shadow: 0 0 20px #ff0000;
+    }
+
+    .fun-facts ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .fun-facts li {
+      background: rgba(255, 0, 0, 0.2);
+      margin: 8px 0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      color: #ff8080;
+      transition: transform 0.3s ease, background 0.3s;
+    }
+
+    .fun-facts li:hover {
+      transform: rotate(2deg) scale(1.05);
+      background: rgba(255, 0, 0, 0.4);
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #fff;
+      font-weight: 600;
+      background: linear-gradient(90deg, #000, #400000, #000);
+      border-top: 3px solid #ff0000;
+      text-shadow: 0 0 10px #ff0000;
+    }
+
+    /* Floating shades emoji animation */
+    .emoji {
+      position: absolute;
+      bottom: -100px;
+      font-size: 2.5em;
+      opacity: 0.8;
+      animation: floatUpEmoji 8s infinite ease-in;
+    }
+
+      @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+  .emoji {
+    pointer-events: none;
+  }
+
+    @keyframes floatUpEmoji {
+      from {transform: translateY(0) scale(1);}
+      to {transform: translateY(-1200px) scale(0.8); opacity: 0;}
+    }
+
+    @keyframes popIn {
+      from {opacity: 0; transform: scale(0.8);}
+      to {opacity: 1; transform: scale(1);}
+    }
+
+    @keyframes floatUp {
+      from {opacity: 0; transform: translateY(50px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    /* Glow animation for title */
+    @keyframes glow {
+      0% { text-shadow: 0 0 10px #ff0000; }
+      50% { text-shadow: 0 0 30px #ff3333; }
+      100% { text-shadow: 0 0 10px #ff0000; }
+    }
+
+    header h1 {
+      animation: glow 2s infinite;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>😎 Pixel & Paws 🔥</h1>
+    <p>Welcome to My World!</p>
+  </header>
+
+  <section class="about">
+    <h2>About Me 💥</h2>
+    <p>Hey! I'm <strong>Dalfon Vinoj</strong> — a fun-loving coder, gamer, and keyboard player 🎮🎹.  
+    I also chill with my cat <strong>Oscar</strong> 🐾. I’m all about creating cool stuff, breaking limits, and having fun doing it 😎.</p>
+  </section>
+  
+  <section class="projects">
+    <h2>My Projects ⚡</h2>
+    <p>Wanna see what I’ve built? Tap below:</p>
+    <a href="flap.html">Sky Dash</a>
+    <a href="tetris.html">Block Blast</a>
+    <a href="quiz.html">Trivia Titans</a>
+    <a href="connect.html">Fourfold Fury</a>
+    <a href="elevate.html">Elevate 2.0 Multi Game Hub 2025</a>
+  </section>
+
+  <section class="fun-facts">
+    <h2>Fun Facts 🔥</h2>
+    <ul>
+      <li>Once made a game that crashed spectacularly 💥</li>
+      <li>Can play cool tunes on my keyboard 🎵</li>
+      <li>My cat Oscar literally “debugged” my laptop 😹</li>
+      <li>I dream of making a mega game universe someday 😎</li>
+    </ul>
+  </section>
+
+  <section class="contact">
+    <h2>Contact no: 9884933060</h2>
+    <p>Wanna drop me a “what's up”? Hit me up at <strong>dalfonvinoj@gmail.com</strong> !</p>
+  </section>
+
+  <footer>
+    © 2025 Dalfon Vinoj | Made with 😎 + ❤️ + 🔥 | Guided by Adarsh
+  </footer>
+
+  <script>
+  // Floating glasses.png animation
+  for (let i = 0; i < 15; i++) {
+    const emoji = document.createElement('img');
+    emoji.classList.add('emoji');
+    emoji.src = 'glasses.png'; // 👓 your image file
+    emoji.style.position = 'absolute';
+    emoji.style.left = Math.random() * window.innerWidth + 'px';
+    emoji.style.width = '60px';
+    emoji.style.height = 'auto';
+    emoji.style.top = '-100px';
+    emoji.style.animation = `float ${Math.random() * 6 + 4}s linear infinite`;
+    document.body.appendChild(emoji);
+  }
+</script>
+</body>
+</html>

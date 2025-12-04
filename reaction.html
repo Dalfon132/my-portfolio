@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reaction Speed — Elevate 2.0</title>
+<style>
+body {
+  background: linear-gradient(135deg, #0a0a0a, #1a0a0a);
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  opacity: 0;
+  transition: opacity .6s ease;
+  position: relative;
+  overflow: hidden;
+}
+body.fade-in {opacity:1;}
+h1 {
+  color: #ff1a1a;
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px rgba(255,26,26,0.7);
+}
+#status {
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+  color: #ff8080;
+}
+#target {
+  width: 80px;
+  height: 80px;
+  background: #ff1a1a;
+  border-radius: 10px;
+  position: absolute;
+  display: none;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(255,26,26,0.7);
+  transition: transform .2s;
+}
+#target:hover {transform: scale(1.1);}
+button {
+  margin-top: 10px;
+  padding: 12px 20px;
+  border: 1px solid #ff1a1a;
+  border-radius: 10px;
+  background: #1a1a1a;
+  color: #ff1a1a;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:hover {background: #ff1a1a;color: #000;}
+</style>
+</head>
+<body>
+<h1>⚡ Reaction Speed</h1>
+<div id="status">Click “New Game” to start</div>
+<div id="target"></div>
+<button onclick="startGame()">🎮 New Game</button>
+<button onclick="resetGame()">🔄 Reset In-Game Score</button>
+<button onclick="navigate('elevate.html')">⬅ Back to Hub</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", ()=>document.body.classList.add("fade-in"));
+
+function navigate(target){
+  document.body.style.opacity=0;
+  setTimeout(()=>location.href=target,400);
+}
+
+let startTime, timeoutId;
+let best = parseInt(localStorage.getItem("reactionScore")) || 0;
+const target = document.getElementById("target");
+const statusEl = document.getElementById("status");
+
+// preload sound
+const clickSound = new Audio("success.mp3");
+
+// 🎵 Added place sound (plays when box clicked)
+const placeSound = new Audio("place.mp3");
+
+function startGame(){
+  target.style.display="none";
+  statusEl.textContent="Wait for it...";
+  clearTimeout(timeoutId);
+
+  const delay = Math.random()*2000+1000;
+  timeoutId = setTimeout(()=>{
+    const x = Math.random()*(window.innerWidth-100);
+    const y = Math.random()*(window.innerHeight-150)+100;
+    target.style.left=`${x}px`;
+    target.style.top=`${y}px`;
+    target.style.display="block";
+    startTime=Date.now();
+    statusEl.textContent="CLICK!";
+  },delay);
+}
+
+target.onclick=()=>{
+  // 🔊 Play both sounds: place + success
+  placeSound.currentTime = 0;
+  placeSound.play();
+
+  clickSound.currentTime = 0;
+  clickSound.play();
+
+  const reaction = Date.now()-startTime;
+  target.style.display="none";
+  statusEl.textContent=`⚡ Your reaction: ${reaction} ms`;
+
+  if(best===0 || reaction<best){
+    best=reaction;
+    localStorage.setItem("reactionScore",best);
+    alert(`🏆 New Best Time: ${best} ms!`);
+  } else {
+    alert(`Your Time: ${reaction} ms`);
+  }
+};
+
+function resetGame(){
+  localStorage.setItem("reactionScore",0);
+  best=0;
+  alert("🔄 Reaction Speed score reset!");
+}
+</script>
+</body>
+</html>

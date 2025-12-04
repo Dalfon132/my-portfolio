@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sky Dash 🔥</title>
+<!-- Portfolio-style fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; padding: 0; margin: 0; }
+
+  body {
+    background: radial-gradient(circle at top, #ff0000 0%, #000000 70%);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Quicksand', sans-serif;
+    color: #fff;
+  }
+
+  #gameContainer {
+    position: relative;
+    width: 400px;
+    height: 600px;
+    background: rgba(0,0,0,0.8);
+    border: 3px solid #ff0000;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(255,0,0,0.7);
+  }
+
+  #bird {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: yellow;
+    border-radius: 50%;
+    top: 200px;
+    left: 80px;
+    box-shadow: 0 0 15px #ffcc00, 0 0 25px #ff6600;
+  }
+
+  .pipe {
+    position: absolute;
+    width: 60px;
+    background: linear-gradient(180deg, #3f8d3f, #2e6b2e);
+    border: 2px solid #265826;
+    box-shadow: 0 0 10px #00ff00;
+  }
+
+  #score {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ff0000;
+    font-family: 'Fredoka One', cursive;
+    font-size: 32px;
+    text-shadow: 2px 2px 8px #000, 0 0 20px #ff0000;
+  }
+
+  #gameOver {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff4040;
+    font-family: 'Fredoka One', cursive;
+    font-size: 36px;
+    font-weight: bold;
+    display: none;
+    text-align: center;
+    text-shadow: 0 0 20px #ff0000;
+  }
+
+  #restartBtn {
+    display: none;
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ff0000;
+    color: #fff;
+    border: none;
+    padding: 12px 25px;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+    box-shadow: 0 0 15px #ff0000;
+  }
+
+  #restartBtn:hover {
+    background: #ff3333;
+    transform: translateX(-50%) scale(1.1) rotate(-2deg);
+    box-shadow: 0 0 25px #ff0000;
+  }
+
+  /* Floating glasses emoji animation (portfolio style) */
+  .emoji {
+    position: absolute;
+    bottom: -100px;
+    font-size: 2.5em;
+    opacity: 0.8;
+    animation: floatUpEmoji 8s infinite ease-in;
+    pointer-events: none;
+  }
+
+   @keyframes fall {
+  0% { transform: translateY(-100px); opacity: 1; }
+  100% { transform: translateY(110vh); opacity: 0; }
+}
+
+  @keyframes floatUpEmoji {
+    from {transform: translateY(0) scale(1);}
+    to {transform: translateY(-1200px) scale(0.8); opacity: 0;}
+  }
+</style>
+</head>
+<body>
+<div id="gameContainer">
+  <div id="bird"></div>
+  <div id="score">0</div>
+  <div id="gameOver">Game Over</div>
+  <button id="restartBtn">Restart</button>
+</div>
+
+<script>
+  const bird = document.getElementById("bird");
+  const container = document.getElementById("gameContainer");
+  const scoreDisplay = document.getElementById("score");
+  const gameOverText = document.getElementById("gameOver");
+  const restartBtn = document.getElementById("restartBtn");
+
+  let birdY = 200;
+  let velocity = 0;
+  let gravity = 0.8;
+  let gameRunning = true;
+  let pipes = [];
+  let score = 0;
+
+  document.addEventListener("keydown", jump);
+  document.addEventListener("click", jump);
+
+  function jump() {
+    if (!gameRunning) return;
+    velocity = -10;
+  }
+
+  function createPipe() {
+    const gap = 150;
+    const pipeHeight = Math.floor(Math.random() * 200) + 100;
+    const topPipe = document.createElement("div");
+    const bottomPipe = document.createElement("div");
+
+    topPipe.classList.add("pipe");
+    bottomPipe.classList.add("pipe");
+
+    topPipe.style.height = pipeHeight + "px";
+    bottomPipe.style.height = container.clientHeight - pipeHeight - gap + "px";
+
+    topPipe.style.top = "0px";
+    bottomPipe.style.bottom = "0px";
+
+    topPipe.style.left = "400px";
+    bottomPipe.style.left = "400px";
+
+    container.appendChild(topPipe);
+    container.appendChild(bottomPipe);
+
+    pipes.push({ top: topPipe, bottom: bottomPipe, x: 400 });
+  }
+
+  function updateGame() {
+    if (!gameRunning) return;
+    velocity += gravity;
+    birdY += velocity;
+    bird.style.top = birdY + "px";
+
+    pipes.forEach((pipe, i) => {
+      pipe.x -= 3;
+      pipe.top.style.left = pipe.x + "px";
+      pipe.bottom.style.left = pipe.x + "px";
+
+      if (pipe.x + 60 < 0) {
+        container.removeChild(pipe.top);
+        container.removeChild(pipe.bottom);
+        pipes.splice(i, 1);
+        score++;
+        scoreDisplay.textContent = score;
+      }
+
+      const birdRect = bird.getBoundingClientRect();
+      const topRect = pipe.top.getBoundingClientRect();
+      const bottomRect = pipe.bottom.getBoundingClientRect();
+
+      if (
+        birdRect.right > topRect.left &&
+        birdRect.left < topRect.right &&
+        (birdRect.top < topRect.bottom || birdRect.bottom > bottomRect.top)
+      ) {
+        endGame();
+      }
+    });
+
+    if (birdY > container.clientHeight - 40 || birdY < 0) {
+      endGame();
+    }
+  }
+
+  function endGame() {
+    gameRunning = false;
+    gameOverText.style.display = "block";
+    restartBtn.style.display = "block";
+  }
+
+  function restartGame() {
+    pipes.forEach(p => {
+      if (p.top.parentNode) container.removeChild(p.top);
+      if (p.bottom.parentNode) container.removeChild(p.bottom);
+    });
+    pipes = [];
+    score = 0;
+    birdY = 200;
+    velocity = 0;
+    scoreDisplay.textContent = 0;
+    gameOverText.style.display = "none";
+    restartBtn.style.display = "none";
+    gameRunning = true;
+  }
+
+  restartBtn.addEventListener("click", restartGame);
+
+  setInterval(() => {
+    if (gameRunning) createPipe();
+  }, 2000);
+
+  function gameLoop() {
+    updateGame();
+    requestAnimationFrame(gameLoop);
+  }
+
+  gameLoop();
+</script>
+</body>
+</html>

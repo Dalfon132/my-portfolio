@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe — Elevate 2.0</title>
+<style>
+body {
+  background: linear-gradient(135deg, #0a0a0a, #1a0a0a);
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+body.fade-in {opacity:1;}
+h1 {
+  color: #ff1a1a;
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px rgba(255,26,26,0.7);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  gap: 10px;
+  margin: 20px 0;
+}
+.cell {
+  width: 100px;
+  height: 100px;
+  background: #1a1a1a;
+  border: 1px solid #ff1a1a;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  cursor: pointer;
+  transition: .3s;
+}
+.cell:hover {background: #2a2a2a;}
+#status {
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+  color: #ff8080;
+}
+button {
+  margin-top: 10px;
+  padding: 12px 20px;
+  border: 1px solid #ff1a1a;
+  border-radius: 10px;
+  background: #1a1a1a;
+  color: #ff1a1a;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:hover {
+  background: #ff1a1a;
+  color: #000;
+}
+</style>
+</head>
+<body>
+<h1>Tic Tac Toe</h1>
+<div id="status">Player X’s turn</div>
+<div class="grid" id="grid"></div>
+<button onclick="restartRound()">♻️ New Game</button>
+<button onclick="resetGame()">🔄 Reset In-Game Score</button>
+<button onclick="navigate('elevate.html')">⬅ Back to Hub</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("fade-in");
+  init();
+});
+
+function navigate(target){
+  document.body.style.opacity = 0;
+  setTimeout(() => location.href = target, 400);
+}
+
+let board, currentPlayer, gameOver, score = parseInt(localStorage.getItem("tictactoeScore")) || 0;
+
+// 🎵 Sounds
+const placeSound = new Audio("place.mp3");
+const winSound = new Audio("winn.mp3"); // ✅ Added win sound
+
+function init(){
+  const g = document.getElementById("grid");
+  g.innerHTML = "";
+  board = Array(9).fill("");
+  currentPlayer = "X";
+  gameOver = false;
+  document.getElementById("status").textContent = "Player X’s turn";
+  for(let i = 0; i < 9; i++){
+    const c = document.createElement("div");
+    c.className = "cell";
+    c.onclick = () => makeMove(i, c);
+    g.appendChild(c);
+  }
+}
+
+function makeMove(i, cell){
+  if(board[i] !== "" || gameOver) return;
+  board[i] = currentPlayer;
+  cell.textContent = currentPlayer;
+
+  // 🔊 Play move sound
+  placeSound.currentTime = 0;
+  placeSound.play();
+
+  if(checkWin(currentPlayer)){
+    document.getElementById("status").textContent = `🎉 Player ${currentPlayer} wins!`;
+
+    // ✅ Play win sound
+    winSound.currentTime = 0;
+    winSound.play();
+
+    alert(`🏆 Player ${currentPlayer} wins!`);
+    score++;
+    localStorage.setItem("tictactoeScore", score);
+    gameOver = true;
+    return;
+  }
+
+  if(board.every(v => v !== "")){
+    document.getElementById("status").textContent = "It’s a draw!";
+    alert("🤝 It’s a draw!");
+    gameOver = true;
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+  document.getElementById("status").textContent = `Player ${currentPlayer}’s turn`;
+}
+
+function checkWin(p){
+  const w = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return w.some(([a,b,c]) => board[a] === p && board[b] === p && board[c] === p);
+}
+
+function resetGame(){
+  score = 0;
+  localStorage.setItem("tictactoeScore", 0);
+  init();
+}
+
+function restartRound(){
+  init();
+}
+</script>
+</body>
+</html>

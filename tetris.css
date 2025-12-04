@@ -1,0 +1,60 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #000;
+  color: #f00;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  user-select: none;
+}
+
+h1 {
+  font-size: 3rem;
+  text-shadow: 0 0 15px red;
+}
+
+button {
+  background: transparent;
+  color: #f00;
+  border: 2px solid #f00;
+  padding: 12px 22px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #f00;
+  color: #000;
+  box-shadow: 0 0 20px red;
+}
+
+.hidden {
+  display: none;
+}
+
+#tetris {
+  border: 3px solid #f00;
+  background: #000;
+  box-shadow: 0 0 35px red;
+}
+
+#hud {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+#mobileControls {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+}
+
+#mobileControls button {
+  width: 60px;
+  height: 60px;
+  font-size: 1.5rem;
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake — Elevate 2.0</title>
+<style>
+body {
+  background: linear-gradient(135deg, #0a0a0a, #1a0a0a);
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+body.fade-in {opacity: 1;}
+canvas {
+  background: #1a1a1a;
+  border: 1px solid #ff1a1a;
+  box-shadow: 0 0 10px rgba(255,26,26,0.4);
+}
+h1 {
+  color: #ff1a1a;
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px rgba(255,26,26,0.7);
+}
+#score {
+  margin: 10px 0;
+  color: #ff8080;
+  font-size: 1.2rem;
+}
+button {
+  margin-top: 10px;
+  padding: 12px 20px;
+  border: 1px solid #ff1a1a;
+  border-radius: 10px;
+  background: #1a1a1a;
+  color: #ff1a1a;
+  font-size: 16px;
+  cursor: pointer;
+  transition: .3s;
+}
+button:hover {
+  background: #ff1a1a;
+  color: #000;
+}
+</style>
+</head>
+<body>
+<h1>Snake</h1>
+<div id="score">Score: 0</div>
+<canvas id="game" width="300" height="300"></canvas>
+<button onclick="restartGame()">♻️ New Game</button>
+<button onclick="resetGame()">🔄 Reset In-Game Score</button>
+<button onclick="navigate('elevate.html')">⬅ Back to Hub</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("fade-in");
+  startGame();
+});
+
+function navigate(target){
+  document.body.style.opacity = 0;
+  setTimeout(() => location.href = target, 400);
+}
+
+let canvas, ctx, snake, dir, food, score, box = 15, game, gameOver = false;
+
+// 🎵 Load sound effects
+const eatSound = new Audio("eat.mp3");
+const dieSound = new Audio("die.mp3");
+
+function startGame(keepScore = false){
+  canvas = document.getElementById("game");
+  ctx = canvas.getContext("2d");
+  dir = "RIGHT";
+  gameOver = false;
+  if(!keepScore) score = 0;
+  snake = [{x:5, y:5}];
+  food = {x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20)};
+  document.addEventListener("keydown", direction);
+  clearInterval(game);
+  game = setInterval(draw, 120);
+  updateScore();
+}
+
+function direction(e){
+  if(e.key === "ArrowLeft" && dir !== "RIGHT") dir = "LEFT";
+  else if(e.key === "ArrowUp" && dir !== "DOWN") dir = "UP";
+  else if(e.key === "ArrowRight" && dir !== "LEFT") dir = "RIGHT";
+  else if(e.key === "ArrowDown" && dir !== "UP") dir = "DOWN";
+}
+
+function draw(){
+  if(gameOver) return;
+
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, 300, 300);
+
+  for(let s of snake){
+    ctx.fillStyle = "#ff1a1a";
+    ctx.fillRect(s.x * box, s.y * box, box - 1, box - 1);
+  }
+
+  ctx.fillStyle = "#ff8080";
+  ctx.fillRect(food.x * box, food.y * box, box - 1, box - 1);
+
+  let head = {...snake[0]};
+  if(dir === "LEFT") head.x--;
+  if(dir === "RIGHT") head.x++;
+  if(dir === "UP") head.y--;
+  if(dir === "DOWN") head.y++;
+
+  // Check collision
+  if(head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20 || snake.some(s => s.x === head.x && s.y === head.y)){
+    endGame();
+    return;
+  }
+
+  // Eat food
+  if(head.x === food.x && head.y === food.y){
+    score++;
+    eatSound.currentTime = 0;
+    eatSound.play();
+    localStorage.setItem("snakeScore", score);
+    food = {x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20)};
+    if(score >= 20){ // 🎉 WIN CONDITION
+      alert("🏆 You Win! Score: " + score);
+      startGame(false);
+      return;
+    }
+  } else {
+    snake.pop();
+  }
+
+  snake.unshift(head);
+  updateScore();
+}
+
+function endGame(){
+  if(!gameOver){
+    gameOver = true;
+    clearInterval(game);
+    dieSound.currentTime = 0;
+    dieSound.play();
+    setTimeout(() => alert("💀 Game Over! Final Score: " + score), 100);
+  }
+}
+
+function updateScore(){
+  document.getElementById("score").textContent = `Score: ${score}`;
+}
+
+function resetGame(){
+  score = 0;
+  localStorage.setItem("snakeScore", 0);
+  startGame(false); // full reset
+}
+
+function restartGame(){
+  startGame(true); // keep score, restart snake
+}
+</script>
+</body>
+</html>

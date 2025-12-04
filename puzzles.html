@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coding Puzzles — Elevate 2.0</title>
+<style>
+body {
+  background: linear-gradient(135deg,#0a0a0a,#1a0a0a);
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: 30px 0;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+body.fade-in { opacity: 1; }
+h1 { color: #ff1a1a; margin-bottom: 15px; text-shadow: 0 0 10px rgba(255,26,26,0.7); }
+#score { margin-bottom: 15px; color: #ff8080; font-size: 1.2rem; }
+.puzzle { background:#1a1a1a; border:1px solid #ff1a1a; border-radius:10px; padding:15px; width:90%; max-width:500px; margin:10px 0; box-shadow:0 0 10px rgba(255,26,26,0.3);}
+button {
+  margin-top: 10px;
+  padding: 10px 16px;
+  border: 1px solid #ff1a1a;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #ff1a1a;
+  font-size: 16px;
+  cursor: pointer;
+  transition: .3s;
+}
+button:hover { background: #ff1a1a; color: #000; }
+input {
+  margin-top: 8px;
+  padding: 6px;
+  width: 90%;
+  border-radius: 6px;
+  border: 1px solid #ff1a1a;
+  background: #0a0a0a;
+  color: #fff;
+}
+</style>
+</head>
+<body>
+<h1>Coding Puzzles</h1>
+<div id="score">Score: 0</div>
+<div id="puzzleContainer"></div>
+<button onclick="restartGame()">♻️ New Game</button>
+<button onclick="resetGame()">🔄 Reset In-Game Score</button>
+<button onclick="navigate('elevate.html')">⬅ Back to Hub</button>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{document.body.classList.add("fade-in");init();});
+function navigate(target){document.body.style.opacity=0;setTimeout(()=>location.href=target,400);}
+
+let puzzles = [
+  {type:"mcq",question:"What is the output of: console.log(typeof NaN);",options:["'NaN'","'number'","'undefined'","'object'"],answer:"'number'"},
+  {type:"riddle",question:"I’m a list that can hold anything in JavaScript. What am I?",answer:"array"},
+  {type:"bugfix",question:"Find the bug: for(let i=0; i<5; i++); { console.log(i); }",answer:"remove semicolon"},
+  {type:"mcq",question:"Which keyword declares a constant in JS?",options:["let","const","var","define"],answer:"const"},
+  {type:"riddle",question:"I’m a keyword that stops a loop immediately. What am I?",answer:"break"},
+  {type:"bugfix",question:"Fix this: console.log('Hello World)",answer:"add closing quote"},
+  {type:"mcq",question:"What will Boolean('') return?",options:["true","false","undefined","error"],answer:"false"},
+  {type:"riddle",question:"I’m used to execute a function after a delay. What am I?",answer:"settimeout"},
+  {type:"bugfix",question:"Bug: if(x = 5){...} — what’s wrong?",answer:"use =="}
+];
+
+let score = parseInt(localStorage.getItem("puzzleScore")) || 0;
+let answered = 0;
+
+// 🎵 Sound effects
+const correctSound = new Audio("win.mp3");
+const loseSound = new Audio("lose.mp3"); // 🔊 Added lose sound
+
+function init(){
+  document.getElementById("score").textContent=`Score: ${score}`;
+  const container=document.getElementById("puzzleContainer");
+  container.innerHTML="";
+  
+  const shuffled = puzzles.sort(()=>Math.random()-0.5).slice(0,7);
+  answered = 0;
+
+  shuffled.forEach((p,index)=>{
+    const card=document.createElement("div");
+    card.className="puzzle";
+    card.innerHTML=`<p><b>Q${index+1}:</b> ${p.question}</p>`;
+    
+    if(p.type==="mcq"){
+      p.options.forEach(opt=>{
+        const btn=document.createElement("button");
+        btn.textContent=opt;
+        btn.onclick=()=>checkAnswer(p, opt, btn, card);
+        card.appendChild(btn);
+      });
+    } else if(p.type==="riddle"||p.type==="bugfix"){
+      const input=document.createElement("input");
+      input.placeholder="Type your answer...";
+      const btn=document.createElement("button");
+      btn.textContent="Submit";
+      btn.onclick=()=>checkAnswer(p, input.value.trim().toLowerCase(), btn, card);
+      card.appendChild(input);
+      card.appendChild(btn);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function checkAnswer(puzzle, answer, btn, card){
+  if(card.dataset.answered)return;
+  let correct = false;
+  if(puzzle.type==="mcq"){
+    correct = answer === puzzle.answer;
+  } else {
+    correct = puzzle.answer === answer.toLowerCase();
+  }
+
+  if(correct){
+    // ✅ Play sound on correct answer
+    correctSound.currentTime = 0;
+    correctSound.play();
+
+    score++;
+    localStorage.setItem("puzzleScore",score);
+    document.getElementById("score").textContent=`Score: ${score}`;
+    card.style.borderColor="#0f0";
+    card.innerHTML += "<p style='color:#0f0;margin-top:6px;'>✅ Correct!</p>";
+  } else {
+    // ❌ Play lose sound when wrong
+    loseSound.currentTime = 0;
+    loseSound.play();
+
+    card.style.borderColor="#f00";
+    card.innerHTML += `<p style='color:#f00;margin-top:6px;'>❌ Wrong! Correct answer: ${puzzle.answer}</p>`;
+  }
+  card.dataset.answered=true;
+  answered++;
+
+  if(answered===7){
+    setTimeout(()=>alert("🎉 You’ve completed all puzzles!"),200);
+  }
+}
+
+function restartGame(){
+  init(); // reshuffle new puzzles but keep score
+}
+
+function resetGame(){
+  score=0;
+  localStorage.setItem("puzzleScore",0);
+  document.getElementById("score").textContent="Score: 0";
+  init();
+}
+</script>
+</body>
+</html>
